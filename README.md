@@ -1,6 +1,8 @@
 # Reflective Holonomy: GR-QM Interface
 
-**Validation Code and Reproducibility Package**
+**Simulation and reproducibility package**
+
+The [Ramsey fit](code/figures.py) uses five synthetic measurements. Its CHSH prediction is a comparison within the assumed noise model. The separate [CHSH simulation](out/tables/fig3_chsh_mc_check.csv) returns zero at all five noise levels, including zero noise, where the formula predicts 2.828. This discrepancy needs to be resolved before the simulation can support the formula.
 
 This repository contains the computational validation suite for the paper:
 
@@ -15,7 +17,7 @@ This repository contains the computational validation suite for the paper:
 
 ## Overview
 
-This code validates the core claims of reflective holonomy as an operational bridge between general relativity and quantum measurement. It demonstrates:
+The code explores how unobserved rotations could affect quantum measurements. It covers the following calculations.
 
 1. **Random-unitary channel verification**: Monte-Carlo vs analytic dephasing
 2. **Lindblad master equation**: Rate γ(t) = ¼dσ²/dt from holonomy variance
@@ -78,12 +80,12 @@ This generates:
 
 ### Data Tables
 
-All numerical claims in the paper are cross-validated against these files:
+These files record the calculations and allow comparisons with the proposed formulas.
 
 - `fig1_channel_verification.csv`: 21 σ points, MC vs analytic
-- `fig2_sigma_gamma_ramsey.csv`: 2001 timesteps, Lindblad integration
+- `fig2_sigma_gamma_ramsey.csv` gives the analytic rate and visibility at 2,001 times
 - `fig3_chsh_theory.csv`: 201 σ values, CHSH theory
-- `fig3_chsh_mc_check.csv`: 5 MC verification points
+- `fig3_chsh_mc_check.csv` compares the simulation and formula at five points
 - `fig4_curvature_bounds.csv`: 7 interrogation times, V bounds
 - `fig5_out_fit_data.csv`: 5 Ramsey points for λ fitting
 - `fig5_out_summary.json`: OUT results (λ_fit, S_pred vs S_true)
@@ -94,13 +96,13 @@ All numerical claims in the paper are cross-validated against these files:
 
 Validates that averaging over unlogged holonomy R_z(θ) with θ ~ N(0, σ²) produces pure dephasing with attenuation η = e^(-σ²/2).
 
-**Maximum MC vs analytic difference:** < 10^(-4)
+The largest absolute difference in the [21 sampled points](out/tables/fig1_channel_verification.csv) is 0.01778 at σ = 1.9 radians. Each point uses 5,000 draws.
 
 ### CHSH Anomaly Pattern (Figure 3)
 
 Theory: **S = √2(1 + e^(-σ²))**
 
-This closed-form law explains the "mysteriously depressed" CHSH values with three damped correlators and one stable correlator observed in real Bell experiments.
+In [the current implementation](code/holonomy_utils.py), the chosen detector axes and signs make the first two correlations cancel in the sum, while the last two cancel in the difference. The experiment therefore cannot establish a cause for reduced CHSH scores in Bell data.
 
 ### OUT Demonstration (Figure 5)
 
@@ -115,7 +117,7 @@ Synthetic Earth-scale run:
 
 Earth surface: λ ≲ 1.7 × 10^19 m²/s (from V ≥ 0.98 at T = 20 s)
 
-Curvature-only contribution is ~10^(-3) to 10^(-4) of typical engineering PSDs, confirming that framework's practical value is in isolating/inverting engineering noise, not measuring GR curvature.
+The [curvature bound](code/figures.py) assumes a minimum visibility of 0.98. It is conditional on that input and the proposed scaling law.
 
 ## Physical Constants
 
@@ -156,7 +158,7 @@ Six figure-generation functions, each:
 
 ## Validation Philosophy
 
-**Every numerical claim in the paper has a corresponding data file.**
+The tables preserve the numerical outputs, including discrepancies between predictions and simulations.
 
 This follows the "validation-first" workflow:
 1. Write verification code
@@ -166,7 +168,7 @@ This follows the "validation-first" workflow:
 
 ## Reproducibility
 
-All results are deterministic (fixed random seeds) and reproduce exactly across platforms. To verify:
+The simulations use fixed seeds. Compare numeric columns with the saved tables. File checksums can vary with library versions and formatting.
 
 ```bash
 python code/run_all.py
@@ -199,4 +201,4 @@ ORCID: 0009-0004-0660-9199
 
 ---
 
-**Conservative Tone Notice:** This framework requires **no modifications to either general relativity or quantum mechanics**. It provides an operational, falsifiable test: per-shot holonomy logging and inversion should recover quantum-limited performance. Any irreducible residual isolates non-holonomic physics.
+The proposed experiment would record and invert the rotation on each shot. Interpreting any remaining loss of visibility would require separate controls for instrument noise and calibration error.
